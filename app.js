@@ -1,0 +1,40 @@
+const animeData = [
+  {id:'vinland-saga',title:'Vinland Saga',rating:8.9,age:'18+',pop:'Очень высокая',studio:'WIT Studio / MAPPA',genres:'Экшен, История, Драма',date:'2019',desc:'История Торфинна, который ищет месть и смысл жизни.',cover:'https://images.unsplash.com/photo-1541560052-77ec1bbc09f7?auto=format&fit=crop&w=700&q=80',seasons:[{name:'Сезон 1',episodes:13}]},
+  {id:'blue-lock',title:'Blue Lock',rating:8.6,age:'16+',pop:'Высокая',studio:'8bit',genres:'Спорт, Психология',date:'2022',desc:'Футбольный проект для создания лучшего нападающего Японии.',cover:'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=700&q=80',seasons:[{name:'Сезон 1',episodes:13}]},
+  {id:'solo-leveling',title:'Solo Leveling',rating:8.8,age:'16+',pop:'Очень высокая',studio:'A-1 Pictures',genres:'Экшен, Фэнтези',date:'2024',desc:'Слабейший охотник получает систему прокачки.',cover:'https://images.unsplash.com/photo-1516410529446-2c777cb7366d?auto=format&fit=crop&w=700&q=80',seasons:[{name:'Сезон 1',episodes:13}]},
+  {id:'jjk',title:'Jujutsu Kaisen',rating:8.7,age:'18+',pop:'Очень высокая',studio:'MAPPA',genres:'Экшен, Мистика',date:'2020',desc:'Сражение магов против проклятий.',cover:'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=700&q=80',seasons:[{name:'Сезон 1',episodes:13}]},
+  {id:'aot',title:'Attack on Titan',rating:9.1,age:'18+',pop:'Легендарная',studio:'WIT/MAPPA',genres:'Экшен, Драма',date:'2013',desc:'Битва человечества за выживание.',cover:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80',seasons:[{name:'Сезон 1',episodes:13}]},
+  ...Array.from({length:13}).map((_,i)=>({id:`demo-${i+1}`,title:`Anime ${i+1}`,rating:(7.5+i%2).toFixed(1),age:'13+',pop:'Средняя',studio:'Demo Studio',genres:'Экшен',date:'2021',desc:'Демо карточка аниме для общей страницы.',cover:`https://picsum.photos/seed/anime${i+1}/700/900`,seasons:[{name:'Сезон 1',episodes:13}]}))
+];
+
+const categories = {
+  popular: animeData.slice(0,6),
+  trending: animeData.slice(2,10),
+  new: animeData.slice(4,12)
+};
+
+const app = document.getElementById('app');
+let user = null;
+
+function authView(mode='register'){ app.innerHTML=`<section class="auth-screen"><div class="auth-card" id="authCard"><div class="logo">AnimeGG</div><div class="subtitle">Современный аниме-портал</div>
+${mode==='register'?`<div class="field"><label>Логин</label><input id="login"></div><div class="field"><label>Пароль</label><input id="pass" type="password"></div><div class="field"><label>Повторите пароль</label><input id="pass2" type="password"></div><label class="row"><input type="checkbox" id="bot"> Я не робот</label><button class="primary" id="create">Создать аккаунт</button><div class="switch">Уже есть аккаунт? <a id="toLogin">Войти</a></div>`:
+`<div class="field"><label>Логин</label><input id="login"></div><div class="field"><label>Пароль</label><input id="pass" type="password"></div><button class="primary" id="signin">Вход</button><div class="switch">Нет аккаунта? <a id="toReg">Создать аккаунт</a></div>`}</div></section>`;
+if(mode==='register'){document.getElementById('create').onclick=()=>{const l=login.value.trim(),p=pass.value,p2=pass2.value,b=bot.checked;if(!l||!p) return alert('Заполните поля');if(p!==p2) return alert('Пароли не совпадают');if(!b) return alert('Подтвердите "Я не робот"');user={name:l};location.hash='';router();};document.getElementById('toLogin').onclick=()=>switchAuth('login');}
+else{document.getElementById('signin').onclick=()=>{const l=login.value.trim();if(!l) return alert('Введите логин');user={name:l};location.hash='';router();};document.getElementById('toReg').onclick=()=>switchAuth('register');}}
+function switchAuth(next){const c=document.getElementById('authCard');c.classList.add('fade');setTimeout(()=>authView(next),280);} 
+
+function card(a){return `<article class="card" onclick="location.hash='anime/${a.id}'"><img src="${a.cover}" alt="${a.title}"><div class="rating">⭐ ${a.rating}</div><div class="overlay"><h4>${a.title}</h4><p>${a.desc}</p><button>Смотреть</button></div></article>`;}
+
+function top(){return `<header class="topbar"><div class="container topbar-inner"><div class="nav-left"><div class="logo" style="font-size:1.2rem">AnimeGG</div><button class="chip">Лидерборд</button></div><div class="search"><input placeholder="Поиск аниме..."></div><div class="profile"><button class="avatar" id="avatar">${user.name[0].toUpperCase()}</button><div class="profile-menu" id="pm"><button>Мой профиль</button><button>Настройки</button><button onclick="location.reload()">Сменить аккаунт</button></div></div></div></header>`;}
+
+function home(){return `${top()}<main class="container"><section class="hero"><video autoplay loop muted playsinline src="VinlandSagaSeason1Episode1.mp4"></video><div class="hero-content"><span class="badge">Самое популярное на сайте</span><h1>Аниме недели</h1><p>Быстрый и современный просмотр любимых тайтлов на AnimeGG.</p><button class="primary" style="max-width:220px" onclick="location.hash='anime/vinland-saga'">Посмотреть</button></div></section><div class="sections">${section('Все аниме в категории',categories.popular,true)}${section('Тренды',categories.trending)}${section('Новинки сезона',categories.new)}</div></main>`;}
+function section(title,arr,withAll=false){return `<section><div class="section-head"><h2>${title}</h2>${withAll?'<button class="chip" onclick="location.hash=\'all\'">Все аниме</button>':''}</div><div class="grid">${arr.map(card).join('')}</div></section>`;}
+function allPage(){const arr=animeData.slice(0,18);return `${top()}<main class="container page"><h1>Все аниме</h1><div class="grid">${arr.map(card).join('')}</div></main>`;}
+function animePage(id){const a=animeData.find(x=>x.id===id);if(!a) return `${top()}<main class='container page'><h1>Не найдено</h1></main>`;return `${top()}<main class="container page anime-layout"><aside><div class="poster"><img src="${a.cover}" alt="${a.title}" style="width:100%"></div><div class="meta"><b>Возраст:</b> ${a.age}<br><b>Популярность:</b> ${a.pop}<br><b>Студия:</b> ${a.studio}</div></aside><section><h1>${a.title}</h1><p>${a.genres} • ${a.date}</p><p><b>О чем:</b> ${a.desc} Полное описание аниме, персонажей и мира.</p><h3>Смотреть серии</h3><label>Выбор сезона <select id="seasonSelect">${a.seasons.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('')}</select></label><div class="episodes" id="episodes"></div></section></main>`;}
+function episodePage(id,s,e){const a=animeData.find(x=>x.id===id);return `${top()}<main class="container page"><h1>${a.title} — Сезон ${+s+1}, Серия ${+e+1}</h1><div class="player"><video controls src="VinlandSagaSeason1Episode1.mp4"></video></div><p style="color:#9ab1d8">Плеер поддерживает выбор качества/звука через встроенные настройки браузера (для расширения можно подключить video.js).</p></main>`;}
+
+function bindCommon(){const av=document.getElementById('avatar');if(av){av.onclick=()=>document.getElementById('pm').classList.toggle('open');document.addEventListener('click',e=>{if(!e.target.closest('.profile'))document.getElementById('pm')?.classList.remove('open');});}}
+function bindAnimeEpisodes(id){const list=document.getElementById('episodes');const sel=document.getElementById('seasonSelect');if(!list||!sel) return;const a=animeData.find(x=>x.id===id);const render=()=>{const count=a.seasons[sel.value].episodes;list.innerHTML=Array.from({length:count}).map((_,i)=>`<div class='ep' onclick="location.hash='episode/${id}/${sel.value}/${i}'">Серия ${i+1}</div>`).join('');};sel.onchange=render;render();}
+
+function router(){if(!user) return authView('register');const h=location.hash.replace('#','');let v='';if(h.startsWith('anime/')) v=animePage(h.split('/')[1]); else if(h==='all') v=allPage(); else if(h.startsWith('episode/')){const [_,id,s,e]=h.split('/'); v=episodePage(id,s,e);} else v=home();app.innerHTML=v;bindCommon();if(h.startsWith('anime/')) bindAnimeEpisodes(h.split('/')[1]);}
+window.addEventListener('hashchange',router);router();
